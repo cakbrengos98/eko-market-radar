@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#08110d">
-  <meta name="referrer" content="no-referrer">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="Eko Market Radar — pantau crypto dan berita pasar global.">
-  <title>Eko Market Radar</title>
+  <title>Eko Market Radar — Pasar Global & Analisis</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="content-safety.js" defer></script>
+  <script src="market-analysis.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
 <div class="watermark" aria-label="Hak kepemilikan Eko Pramono">EKO PRAMONO</div>
 <header class="topbar">
   <a class="brand" href="#"><span class="mark">E</span><span>EKO <b>MARKET RADAR</b><small>GLOBAL MARKET INTELLIGENCE</small></span></a>
-  <nav><a href="#markets">Markets</a><a href="#news">World News</a><a href="#macro">Central Banks</a></nav>
+  <nav><a href="#markets">Crypto</a><a href="#globalMarkets">Pasar Global</a><a href="#news">Berita</a><a href="#calendar">Kalender</a></nav>
   <div class="status"><i></i><span id="connection">Menghubungkan…</span><button id="refresh">↻ Refresh</button><button id="loginOpen" class="login-button">Masuk</button></div>
 </header>
 <div id="loginModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-describedby="loginDescription" hidden>
@@ -64,34 +65,99 @@
     <small id="loginMessage" class="login-message" role="status" aria-live="polite"></small>
   </section>
 </div>
+<div id="chartModal" class="modal chart-modal" role="dialog" aria-modal="true" aria-labelledby="chartTitle" aria-describedby="chartDescription" hidden>
+  <button class="modal-backdrop" id="chartCloseBackdrop" aria-label="Tutup chart"></button>
+  <section class="chart-dialog">
+    <header class="chart-dialog-header">
+      <div>
+        <small class="eyebrow">CHART & ANALISIS PASAR</small>
+        <h2 id="chartTitle">Market chart</h2>
+        <p id="chartDescription">Chart interaktif oleh TradingView.</p>
+      </div>
+      <button id="chartClose" class="modal-close" aria-label="Tutup chart">×</button>
+    </header>
+    <div class="chart-layout">
+      <div class="chart-main">
+        <div id="timeframes" class="timeframes" role="group" aria-label="Rentang chart">
+          <button type="button" data-interval="1" aria-label="Satu menit" aria-pressed="false">1m</button>
+          <button type="button" data-interval="5" aria-label="Lima menit" aria-pressed="false">5m</button>
+          <button type="button" data-interval="60" aria-label="Satu jam" aria-pressed="false">1J</button>
+          <button type="button" data-interval="240" aria-label="Empat jam" aria-pressed="false">4J</button>
+          <button type="button" data-interval="D" aria-label="Satu hari" aria-pressed="true">1H</button>
+          <button type="button" data-interval="W" aria-label="Satu minggu" aria-pressed="false">1W</button>
+        </div>
+        <div class="chart-frame">
+          <iframe id="chartFrame" title="Chart harga interaktif" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <a id="chartProviderLink" class="provider-link" href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">Buka chart di TradingView ↗</a>
+      </div>
+      <aside class="analysis-panel">
+        <small class="eyebrow">RINGKASAN</small>
+        <h3>Analisis teknikal</h3>
+        <div id="analysisLoading" class="analysis-loading" aria-live="polite">Memuat data chart…</div>
+        <div id="analysisMetrics" class="analysis-metrics" hidden></div>
+        <p id="analysisSummary" class="analysis-summary">Gunakan timeframe dan indikator pada chart untuk mengevaluasi pergerakan harga.</p>
+        <div class="analysis-disclaimer">Analisis bersifat informatif, bukan sinyal beli/jual atau rekomendasi investasi.</div>
+        <details class="analysis-guide">
+          <summary>Arti indikator</summary>
+          <p><strong>SMA 20</strong> menunjukkan rata-rata harga 20 candle terakhir. <strong>RSI 14</strong> mengukur momentum; angka tinggi atau rendah bukan kepastian arah harga.</p>
+          <p>Perubahan rentang mengikuti timeframe chart, sementara rentang 20 candle menunjukkan harga terendah–tertinggi terbaru.</p>
+        </details>
+      </aside>
+    </div>
+  </section>
+</div>
 <main>
   <section class="hero">
-    <div><div class="eyebrow">GLOBAL FINANCIAL PULSE</div><h1>See what moves<br><em>the markets.</em></h1><p>Pantau aset, ekonomi, geopolitik, dan berita global dalam satu layar.</p></div>
+    <div><div class="eyebrow">GLOBAL FINANCIAL PULSE</div><h1>Pantau pasar dunia.<br><em>Pahami pergerakannya.</em></h1><p>Crypto, saham, forex, komoditas, berita, dan agenda ekonomi dunia dalam satu dashboard.</p></div>
     <div class="clockbox"><small>WAKTU INDONESIA BARAT</small><strong id="clock">--:--:-- WIB</strong><small id="updated">Memuat data…</small></div>
   </section>
   <section class="stats">
     <article><small>BITCOIN</small><strong id="btc">$—</strong><span id="btcchange">BTC / USDT</span></article>
     <article><small>ETHEREUM</small><strong id="eth">$—</strong><span id="ethchange">ETH / USDT</span></article>
     <article><small>CRYPTO PAIRS</small><strong id="paircount">—</strong><span>Dipantau</span></article>
-    <article><small>GLOBAL HEADLINES</small><strong id="newscount">—</strong><span>Artikel ditemukan</span></article>
+    <article><small>GLOBAL HEADLINES</small><strong id="newscount">—</strong><span>Berita ditemukan</span></article>
   </section>
   <section id="markets" class="section">
     <div class="heading"><div><small>01 / ASSET MONITOR</small><h2>Market watch</h2></div><span>Crypto · Binance public data</span></div>
-    <div class="panel"><div class="panelhead"><b>Crypto assets</b><span id="marketFeedStatus" class="live">● LIVE FEED</span></div>
+    <div class="panel"><div class="panelhead"><b>Aset crypto</b><span class="chart-hint">Klik nama aset untuk buka chart ↗</span><span id="marketFeedStatus" class="live">● LIVE FEED</span></div>
       <div class="scroll"><table><thead><tr><th>ASSET</th><th>PAIR</th><th class="right">LAST PRICE</th><th class="right">24H CHANGE</th><th class="right">24H VOLUME</th></tr></thead><tbody id="coins"><tr><td colspan="5" class="loading">Mengambil data market…</td></tr></tbody></table></div>
     </div><p class="hint">Harga indikatif dalam USDT. Harga dapat berbeda antar-exchange dan bukan harga eksekusi transaksi.</p>
   </section>
+  <section id="globalMarkets" class="section">
+    <div class="heading"><div><small>02 / GLOBAL BOARD</small><h2>Pasar dunia</h2></div><span>Pilih instrumen untuk membuka chart dan analisis</span></div>
+    <div id="marketFilters" class="market-filters" role="group" aria-label="Filter instrumen pasar">
+      <button type="button" data-market-filter="all" aria-pressed="true">Semua</button>
+      <button type="button" data-market-filter="index" aria-pressed="false">Indeks</button>
+      <button type="button" data-market-filter="forex" aria-pressed="false">Forex</button>
+      <button type="button" data-market-filter="commodity" aria-pressed="false">Komoditas</button>
+      <button type="button" data-market-filter="stock" aria-pressed="false">Saham</button>
+      <button type="button" data-market-filter="crypto" aria-pressed="false">Crypto</button>
+    </div>
+    <div id="globalMarketGrid" class="market-grid" aria-live="polite"></div>
+    <p class="hint">Chart global disediakan TradingView. Ketersediaan, jeda, dan cakupan data mengikuti bursa serta penyedia data masing-masing.</p>
+  </section>
   <section class="columns">
-    <div id="news"><div class="heading"><div><small>02 / WORLD MONITOR</small><h2>Global headlines</h2></div><button class="linkbutton" id="newsrefresh">Update ↻</button></div>
+    <div id="news"><div class="heading"><div><small>03 / WORLD MONITOR</small><h2>Berita pasar dunia</h2></div><button class="linkbutton" id="newsrefresh">Perbarui ↻</button></div>
       <div class="panel"><div class="panelhead"><b>Berita pasar dunia</b><span>Geopolitik · ekonomi · kebijakan</span></div><div id="articles"><p class="loading">Memuat berita…</p></div></div>
     </div>
-    <div id="macro"><div class="heading"><div><small>03 / MACRO MONITOR</small><h2>Central banks</h2></div></div>
+    <div id="macro"><div class="heading"><div><small>04 / MACRO MONITOR</small><h2>Bank sentral</h2></div></div>
       <div class="panel banks">
         <a href="https://www.federalreserve.gov/monetarypolicy.htm" target="_blank" rel="noreferrer"><b>Federal Reserve</b><small>Amerika Serikat · FOMC ↗</small></a>
         <a href="https://www.ecb.europa.eu/press/govcdec/mopo/html/index.en.html" target="_blank" rel="noreferrer"><b>European Central Bank</b><small>Zona Euro · ECB ↗</small></a>
         <a href="https://www.boj.or.jp/en/mopo/index.htm" target="_blank" rel="noreferrer"><b>Bank of Japan</b><small>Jepang · BOJ ↗</small></a>
         <a href="https://www.bankofengland.co.uk/monetary-policy" target="_blank" rel="noreferrer"><b>Bank of England</b><small>Inggris · BOE ↗</small></a>
         <a href="https://www.bi.go.id/en/moneter/Default.aspx" target="_blank" rel="noreferrer"><b>Bank Indonesia</b><small>Indonesia · BI ↗</small></a>
+      </div>
+    </div>
+  </section>
+  <section id="calendar" class="section">
+    <div class="heading"><div><small>05 / EVENT MONITOR</small><h2>Kalender ekonomi global</h2></div><a class="linkbutton calendar-link" href="https://www.tradingview.com/economic-calendar/" target="_blank" rel="noopener noreferrer">Buka kalender ↗</a></div>
+    <div id="economicCalendar" class="calendar-panel">
+      <div id="calendarFallback" class="calendar-fallback">
+        <strong>Peristiwa yang perlu dipantau</strong>
+        <p>Keputusan suku bunga, inflasi, data tenaga kerja, dan laporan ekonomi dapat menggerakkan pasar. Kalender interaktif dimuat dari TradingView.</p>
+        <a href="https://www.tradingview.com/economic-calendar/" target="_blank" rel="noopener noreferrer">Lihat kalender ekonomi ↗</a>
       </div>
     </div>
   </section>
