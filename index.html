@@ -2,19 +2,68 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090e1b">
+  <meta name="theme-color" content="#08110d">
+  <meta name="referrer" content="no-referrer">
   <meta name="description" content="Eko Market Radar — pantau crypto dan berita pasar global.">
   <title>Eko Market Radar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="content-safety.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
+<div class="watermark" aria-label="Hak kepemilikan Eko Pramono">EKO PRAMONO</div>
 <header class="topbar">
   <a class="brand" href="#"><span class="mark">E</span><span>EKO <b>MARKET RADAR</b><small>GLOBAL MARKET INTELLIGENCE</small></span></a>
   <nav><a href="#markets">Markets</a><a href="#news">World News</a><a href="#macro">Central Banks</a></nav>
-  <div class="status"><i></i><span id="connection">Menghubungkan…</span><button id="refresh">↻ Refresh</button></div>
+  <div class="status"><i></i><span id="connection">Menghubungkan…</span><button id="refresh">↻ Refresh</button><button id="loginOpen" class="login-button">Masuk</button></div>
 </header>
+<div id="loginModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-describedby="loginDescription" hidden>
+  <button class="modal-backdrop" id="loginCloseBackdrop" aria-label="Tutup login"></button>
+  <section class="login-card">
+    <button id="loginClose" class="modal-close" aria-label="Tutup">×</button>
+    <div class="login-mark">E</div>
+    <small class="eyebrow">AKSES MEMBER</small>
+    <h2 id="loginTitle">Masuk ke Eko Market Radar</h2>
+    <p id="loginDescription">Masuk dengan akun Google atau nomor telepon.</p>
+    <button id="authModeToggle" class="mode-toggle" type="button">Belum punya akun? Daftar</button>
+    <div id="authSetupNotice" class="auth-notice" role="status" hidden></div>
+    <div id="loginChoices">
+    <button id="googleLogin" class="provider-button" type="button">
+      <span class="google-icon">G</span>
+      <span id="googleLoginLabel">Lanjutkan dengan Google</span>
+    </button>
+    <button id="facebookLogin" class="provider-button facebook-button" type="button">
+      <span class="facebook-icon">f</span>
+      <span id="facebookLoginLabel">Lanjutkan dengan Facebook</span>
+    </button>
+    <button id="tiktokLogin" class="provider-button tiktok-button" type="button">
+      <span class="tiktok-icon">♪</span>
+      <span id="tiktokLoginLabel">Lanjutkan dengan TikTok</span>
+    </button>
+    <small id="tiktokSetupNotice" class="provider-note" hidden></small>
+    <div class="divider"><span>atau nomor telepon</span></div>
+    <form id="phoneLogin">
+      <label for="phone">Nomor telepon</label>
+      <div class="phone-field"><span>+62</span><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="812 3456 7890" required></div>
+      <button class="login-submit" type="submit">Kirim kode OTP</button>
+      <small class="provider-note">Verifikasi anti-robot reCAPTCHA akan dilakukan sebelum SMS dikirim.</small>
+    </form>
+    <form id="verificationForm" hidden>
+      <label for="verificationCode">Kode verifikasi SMS</label>
+      <input id="verificationCode" class="verification-input" name="verificationCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Masukkan 6 digit kode" required>
+      <button class="login-submit" type="submit">Verifikasi dan masuk</button>
+    </form>
+    <div id="recaptcha-container"></div>
+    </div>
+    <div id="accountView" hidden>
+      <p id="accountName" class="account-name"></p>
+      <button id="logoutButton" class="login-submit" type="button">Keluar</button>
+    </div>
+    <small id="loginMessage" class="login-message" role="status" aria-live="polite"></small>
+  </section>
+</div>
 <main>
   <section class="hero">
     <div><div class="eyebrow">GLOBAL FINANCIAL PULSE</div><h1>See what moves<br><em>the markets.</em></h1><p>Pantau aset, ekonomi, geopolitik, dan berita global dalam satu layar.</p></div>
@@ -28,7 +77,7 @@
   </section>
   <section id="markets" class="section">
     <div class="heading"><div><small>01 / ASSET MONITOR</small><h2>Market watch</h2></div><span>Crypto · Binance public data</span></div>
-    <div class="panel"><div class="panelhead"><b>Crypto assets</b><span class="live">● LIVE FEED</span></div>
+    <div class="panel"><div class="panelhead"><b>Crypto assets</b><span id="marketFeedStatus" class="live">● LIVE FEED</span></div>
       <div class="scroll"><table><thead><tr><th>ASSET</th><th>PAIR</th><th class="right">LAST PRICE</th><th class="right">24H CHANGE</th><th class="right">24H VOLUME</th></tr></thead><tbody id="coins"><tr><td colspan="5" class="loading">Mengambil data market…</td></tr></tbody></table></div>
     </div><p class="hint">Harga indikatif dalam USDT. Harga dapat berbeda antar-exchange dan bukan harga eksekusi transaksi.</p>
   </section>
@@ -53,6 +102,13 @@
       <article><small>03</small><h3>Cross-market signals</h3><p>Amati hubungan dolar AS, obligasi, komoditas, saham, dan crypto sebelum menarik kesimpulan.</p></article>
     </div>
   </section>
-  <footer><span>© <span id="year"></span> Eko Market Radar</span><span>Informasi pemantauan · Bukan rekomendasi investasi</span></footer>
+  <footer class="site-footer">
+    <div class="footer-owner">
+      <small>PEMILIK WEBSITE</small>
+      <strong>Eko Pramono</strong>
+    </div>
+    <div class="footer-bottom"><span>© <span id="year"></span> Eko Market Radar</span><span>Informasi pemantauan · Bukan rekomendasi investasi</span></div>
+  </footer>
 </main>
+<script type="module" src="auth.js"></script>
 </body></html>
