@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090e1b">
+  <meta name="description" content="Eko Market Radar — pantau crypto dan berita pasar global.">
+  <title>Eko Market Radar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="mark">E</span><span>EKO <b>MARKET RADAR</b><small>GLOBAL MARKET INTELLIGENCE</small></span></a>
+  <nav><a href="#markets">Markets</a><a href="#news">World News</a><a href="#macro">Central Banks</a></nav>
+  <div class="status"><i></i><span id="connection">Menghubungkan…</span><button id="refresh">↻ Refresh</button></div>
+</header>
+<main>
+  <section class="hero">
+    <div><div class="eyebrow">GLOBAL FINANCIAL PULSE</div><h1>See what moves<br><em>the markets.</em></h1><p>Pantau aset, ekonomi, geopolitik, dan berita global dalam satu layar.</p></div>
+    <div class="clockbox"><small>WAKTU INDONESIA BARAT</small><strong id="clock">--:--:-- WIB</strong><small id="updated">Memuat data…</small></div>
+  </section>
+  <section class="stats">
+    <article><small>BITCOIN</small><strong id="btc">$—</strong><span id="btcchange">BTC / USDT</span></article>
+    <article><small>ETHEREUM</small><strong id="eth">$—</strong><span id="ethchange">ETH / USDT</span></article>
+    <article><small>CRYPTO PAIRS</small><strong id="paircount">—</strong><span>Dipantau</span></article>
+    <article><small>GLOBAL HEADLINES</small><strong id="newscount">—</strong><span>Artikel ditemukan</span></article>
+  </section>
+  <section id="markets" class="section">
+    <div class="heading"><div><small>01 / ASSET MONITOR</small><h2>Market watch</h2></div><span>Crypto · Binance public data</span></div>
+    <div class="panel"><div class="panelhead"><b>Crypto assets</b><span class="live">● LIVE FEED</span></div>
+      <div class="scroll"><table><thead><tr><th>ASSET</th><th>PAIR</th><th class="right">LAST PRICE</th><th class="right">24H CHANGE</th><th class="right">24H VOLUME</th></tr></thead><tbody id="coins"><tr><td colspan="5" class="loading">Mengambil data market…</td></tr></tbody></table></div>
+    </div><p class="hint">Harga indikatif dalam USDT. Harga dapat berbeda antar-exchange dan bukan harga eksekusi transaksi.</p>
+  </section>
+  <section class="columns">
+    <div id="news"><div class="heading"><div><small>02 / WORLD MONITOR</small><h2>Global headlines</h2></div><button class="linkbutton" id="newsrefresh">Update ↻</button></div>
+      <div class="panel"><div class="panelhead"><b>Berita pasar dunia</b><span>Geopolitik · ekonomi · kebijakan</span></div><div id="articles"><p class="loading">Memuat berita…</p></div></div>
+    </div>
+    <div id="macro"><div class="heading"><div><small>03 / MACRO MONITOR</small><h2>Central banks</h2></div></div>
+      <div class="panel banks">
+        <a href="https://www.federalreserve.gov/monetarypolicy.htm" target="_blank" rel="noreferrer"><b>Federal Reserve</b><small>Amerika Serikat · FOMC ↗</small></a>
+        <a href="https://www.ecb.europa.eu/press/govcdec/mopo/html/index.en.html" target="_blank" rel="noreferrer"><b>European Central Bank</b><small>Zona Euro · ECB ↗</small></a>
+        <a href="https://www.boj.or.jp/en/mopo/index.htm" target="_blank" rel="noreferrer"><b>Bank of Japan</b><small>Jepang · BOJ ↗</small></a>
+        <a href="https://www.bankofengland.co.uk/monetary-policy" target="_blank" rel="noreferrer"><b>Bank of England</b><small>Inggris · BOE ↗</small></a>
+        <a href="https://www.bi.go.id/en/moneter/Default.aspx" target="_blank" rel="noreferrer"><b>Bank Indonesia</b><small>Indonesia · BI ↗</small></a>
+      </div>
+    </div>
+  </section>
+  <section class="section"><div class="heading"><div><small>04 / MARKET CONTEXT</small><h2>What moves the market?</h2></div></div>
+    <div class="insights">
+      <article><small>01</small><h3>Geopolitical risk</h3><p>Konflik, sanksi, pemilu, dan ketegangan dagang dapat memengaruhi energi, mata uang, emas, serta sentimen risiko.</p></article>
+      <article><small>02</small><h3>Monetary policy</h3><p>Suku bunga dan komunikasi bank sentral dapat mengubah ekspektasi imbal hasil, likuiditas, dan valuasi aset.</p></article>
+      <article><small>03</small><h3>Cross-market signals</h3><p>Amati hubungan dolar AS, obligasi, komoditas, saham, dan crypto sebelum menarik kesimpulan.</p></article>
+    </div>
+  </section>
+  <footer><span>© <span id="year"></span> Eko Market Radar</span><span>Informasi pemantauan · Bukan rekomendasi investasi</span></footer>
+</main>
+</body></html>
