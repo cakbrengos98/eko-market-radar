@@ -71,6 +71,9 @@ let selectedInterval = "D";
 let currentChartMarket = null;
 let chartRequestId = 0;
 let lastChartTrigger = null;
+let chartHistoryEntry = false;
+let chartPreviousState = null;
+let chartPreviousUrl = "";
 
 const money = (n) => Number(n).toLocaleString("en-US", {
   maximumFractionDigits: Number(n) < 1 ? 5 : 2,
@@ -215,6 +218,18 @@ async function loadCryptoAnalysis(market, requestId) {
 }
 
 function openMarketChart(market, trigger) {
+  chartPreviousState = window.history.state;
+  chartPreviousUrl = window.location.href;
+  const state =
+    window.history.state && typeof window.history.state === "object"
+      ? window.history.state
+      : {};
+  window.history.pushState(
+    { ...state, ekoMarketChart: market.symbol },
+    "",
+    `${window.location.pathname}${window.location.search}#chart=${encodeURIComponent(market.symbol)}`,
+  );
+  chartHistoryEntry = true;
   currentChartMarket = market;
   lastChartTrigger = trigger;
   selectedInterval = "D";
@@ -241,7 +256,14 @@ function openMarketChart(market, trigger) {
   }
 }
 
-function closeMarketChart() {
+function closeMarketChart(skipHistory = false) {
+  if (chartHistoryEntry && !skipHistory) {
+    window.history.replaceState(chartPreviousState, "", chartPreviousUrl);
+  }
+
+  chartHistoryEntry = false;
+  chartPreviousState = null;
+  chartPreviousUrl = "";
   $("chartModal").hidden = true;
   $("chartFrame").src = "about:blank";
   document.body.style.overflow = "";
@@ -478,8 +500,11 @@ $("marketFilters").addEventListener("click", onGlobalMarketFilter);
 $("globalMarketGrid").addEventListener("click", onGlobalMarketClick);
 $("coins").addEventListener("click", onCryptoChartClick);
 $("timeframes").addEventListener("click", onChartIntervalClick);
-$("chartClose").addEventListener("click", closeMarketChart);
-$("chartCloseBackdrop").addEventListener("click", closeMarketChart);
+$("chartClose").addEventListener("click", () => closeMarketChart());
+$("chartCloseBackdrop").addEventListener("click", () => closeMarketChart());
+window.addEventListener("popstate", () => {
+  if (!chartModal.hidden) closeMarketChart(true);
+});
 $("year").textContent = new Date().getFullYear();
 renderMarketGrid();
 loadEconomicCalendar();
